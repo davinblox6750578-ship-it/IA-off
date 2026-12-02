@@ -26,3 +26,16 @@ dependencies {
     implementation("com.google.mediapipe:tasks-genai:0.10.24")
     implementation("com.google.mediapipe:tasks-vision:latest.release")
 }
+val genIcon = tasks.register("genIcon") {
+    doLast {
+        val out = project.file("src/main/res/mipmap-xxxhdpi/ic_launcher.png")
+        out.parentFile.mkdirs()
+        val src = project.file("ic_launcher.png")
+        if (src.exists()) {
+            src.copyTo(out, overwrite = true)
+        } else {
+            out.writeBytes(java.util.Base64.getDecoder().decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="))
+        }
+    }
+}
+tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(genIcon) }
